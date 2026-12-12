@@ -1,0 +1,40 @@
+name: Render Video
+on:
+  workflow_dispatch:
+    inputs:
+      segments_repo:
+        description: "Repo berisi segmen (owner/name)"
+        required: true
+        default: "iAm-182/catastrophe-studio"
+      segments_path:
+        description: "Path segmen di repo"
+        required: true
+      output_name:
+        description: "Nama file output"
+        required: true
+        default: "output.mp4"
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout segments
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.segments_repo }}
+          token: ${{ secrets.STUDIO_TOKEN }}
+          path: studio
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Assemble segments
+        run: |
+          cd studio/${{ inputs.segments_path }}
+          ls seg*-final.mp4 | sort -V | sed "s/^/file '/;s/$/'/" > list.txt
+          cat list.txt
+          ffmpeg -y -f concat -safe 0 -i list.txt -c copy ${{ inputs.output_name }} || ffmpeg -y -f concat -safe 0 -i list.txt -c:v libx264 -preset fast -crf 20 -c:a aac ${{ inputs.output_name }}
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 ${{ inputs.output_name }}
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.output_name }}
+          path: studio/${{ inputs.segments_path }}/${{ inputs.output_name }}
+          retention-days: 7
