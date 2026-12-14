@@ -82,7 +82,7 @@ jobs:
 
       - name: Prepare input (still -> video 25fps)
         run: |
-          SEG=${{ matrix.segment }}
+          export SEG=${{ matrix.segment }}
           python3 - <<'PY'
           import json, os
           seg = os.environ['SEG']
