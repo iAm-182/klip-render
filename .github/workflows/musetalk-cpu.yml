@@ -1,0 +1,153 @@
+name: MuseTalk CPU Segment
+
+on:
+  workflow_dispatch:
+    inputs:
+      segments:
+        description: "Segmen (JSON array), mis. [9] atau [5,7,9,10]"
+        required: true
+        default: "[9]"
+
+jobs:
+  musetalk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        segment: ${{ fromJSON(inputs.segments) }}
+    steps:
+      - name: T0 start
+        run: |
+          date +%s > /tmp/t0
+          echo "segmen=${{ matrix.segment }}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Checkout klip-render
+        uses: actions/checkout@v4
+
+      - name: Checkout catastrophe-studio
+        uses: actions/checkout@v4
+        with:
+          repository: iAm-182/catastrophe-studio
+          ref: main
+          token: ${{ secrets.STUDIO_TOKEN }}
+          path: studio
+
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+
+      - name: Setup Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Cache pip + weights
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/musetalk-weights
+          key: musetalk-v15-cpu-v1
+
+      - name: Install MuseTalk deps (CPU)
+        run: |
+          T=$(date +%s); echo "setup_start=$T" >> /tmp/timing
+          pip install -q --upgrade pip
+          pip install -q torch==2.0.1 torchvision==0.15.2 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "numpy<2" opencv-python-headless mediapipe==0.10.14
+          git clone -q --depth 1 https://github.com/TMElyralab/MuseTalk.git ~/MuseTalk
+          cd ~/MuseTalk
+          pip install -q -r requirements.txt
+          pip install -q --no-cache-dir -U openmim
+          mim install -q mmengine
+          mim install -q "mmcv==2.0.1"
+          mim install -q "mmdet==3.1.0"
+          mim install -q "mmpose==1.1.0"
+          echo "deps_done=$(date +%s)" >> /tmp/timing
+
+      - name: Download weights
+        run: |
+          if [ ! -f ~/musetalk-weights/musetalkV15/unet.pth ]; then
+            pip install -q "huggingface_hub[cli]"
+            mkdir -p ~/musetalk-weights
+            huggingface-cli download TMElyralab/MuseTalk --local-dir ~/musetalk-weights --include "musetalkV15/*" "musetalk/*" "dwpose/*" "face-parse-bisent/*" "sd-vae-ft-mse/*" "whisper/*"
+          fi
+          cp -r ~/musetalk-weights/* ~/MuseTalk/models/ 2>/dev/null || true
+          mkdir -p ~/MuseTalk/models
+          cp -r ~/musetalk-weights/. ~/MuseTalk/models/
+          ls ~/MuseTalk/models/
+          echo "weights_done=$(date +%s)" >> /tmp/timing
+
+      - name: Prepare input (still -> video 25fps)
+        run: |
+          SEG=${{ matrix.segment }}
+          python3 - <<'PY'
+          import json, os
+          seg = os.environ['SEG']
+          cfg = json.load(open('scripts/segments.json'))[seg]
+          open('/tmp/cfg.env','w').write(f"STILL=studio/{cfg['still']}\nAUDIO=studio/{cfg['audio']}\n")
+          open('/tmp/caption.txt','w').write(cfg['caption'])
+          PY
+          source /tmp/cfg.env
+          ffmpeg -y -v error -i "$STILL" /tmp/still.png
+          ADUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$AUDIO")
+          echo "audio_dur=$ADUR" >> /tmp/timing
+          VDUR=$(python3 -c "print(float('$ADUR')+0.6)")
+          ffmpeg -y -v error -loop 1 -i /tmp/still.png -t $VDUR -r 25 -c:v libx264 -pix_fmt yuv420p /tmp/input.mp4
+          cp "$AUDIO" /tmp/audio.mp3
+          cat > ~/MuseTalk/cfg.yaml <<'YAML'
+          task_0:
+            video_path: "/tmp/input.mp4"
+            audio_path: "/tmp/audio.mp3"
+            bbox_shift: 0
+          YAML
+          echo "input_done=$(date +%s)" >> /tmp/timing
+
+      - name: MuseTalk inference (CPU)
+        run: |
+          cd ~/MuseTalk
+          echo "infer_start=$(date +%s)" >> /tmp/timing
+          python3 -m scripts.inference \
+            --inference_config cfg.yaml \
+            --result_dir /tmp/mt_results \
+            --unet_model_path models/musetalkV15/unet.pth \
+            --unet_config models/musetalkV15/musetalk.json \
+            --version v15 \
+            --fps 25 \
+            --batch_size 4 2>&1 | tail -30
+          echo "infer_done=$(date +%s)" >> /tmp/timing
+          find /tmp/mt_results -name '*.mp4' | head
+
+      - name: Composite v2 (feathered mouth-chin + color-match)
+        run: |
+          MT=$(find /tmp/mt_results -name '*.mp4' | head -1)
+          mkdir -p /tmp/mt_frames /tmp/comp_frames
+          ffmpeg -y -v error -i "$MT" /tmp/mt_frames/frame_%05d.png
+          python3 scripts/musetalk_composite.py --still /tmp/still.png --mt_dir /tmp/mt_frames --out_dir /tmp/comp_frames
+          echo "composite_done=$(date +%s)" >> /tmp/timing
+
+      - name: Encode 2880x5120 + caption + audio
+        run: |
+          SEG=${{ matrix.segment }}
+          OUT=seg${SEG}-2880-v2r-actions.mp4
+          NFRAMES=$(ls /tmp/comp_frames | wc -l)
+          echo "frames=$NFRAMES" >> /tmp/timing
+          ffmpeg -y -v error -framerate 25 -i /tmp/comp_frames/frame_%05d.png -i /tmp/audio.mp3 \
+            -filter_complex "[0:v]scale=2880:5120:flags=lanczos,zoompan=z='1+0.03*on/${NFRAMES}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=2880x5120:fps=24,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:textfile=/tmp/caption.txt:fontsize=64:fontcolor=white:borderw=6:bordercolor=black:x=(w-text_w)/2:y=h*0.80:line_spacing=10,format=yuv420p[v];[1:a]aresample=24000,apad[a]" \
+            -map "[v]" -map "[a]" -c:v libx264 -preset medium -crf 19 -c:a aac -b:a 128k -ar 24000 -shortest -movflags +faststart "$OUT"
+          echo "encode_done=$(date +%s)" >> /tmp/timing
+          ffprobe -v error -show_entries stream=width,height,r_frame_rate,codec_name -show_entries format=duration -of default=noprint_wrappers=1 "$OUT"
+          ffmpeg -v info -i "$OUT" -af volumedetect -f null - 2>&1 | grep -E 'mean_volume|max_volume'
+          ffmpeg -y -v error -ss 1.5 -i "$OUT" -frames:v 1 frame_1p5s.png
+          ffmpeg -y -v error -ss 3.0 -i "$OUT" -frames:v 1 frame_3p0s.png
+          cat /tmp/timing | tee timing.txt >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: musetalk-seg${{ matrix.segment }}-actions
+          path: |
+            seg${{ matrix.segment }}-2880-v2r-actions.mp4
+            frame_1p5s.png
+            frame_3p0s.png
+            timing.txt
