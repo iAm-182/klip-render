@@ -54,7 +54,7 @@ jobs:
           T=$(date +%s); echo "setup_start=$T" >> /tmp/timing
           pip install -q --upgrade pip
           pip install -q torch==2.0.1 torchvision==0.15.2 --index-url https://download.pytorch.org/whl/cpu
-          pip install -q "numpy<2" opencv-python-headless mediapipe==0.10.14
+          pip install -q "numpy<2" opencv-python-headless mediapipe==0.10.18
           git clone -q --depth 1 https://github.com/TMElyralab/MuseTalk.git ~/MuseTalk
           cd ~/MuseTalk
           pip install -q -r requirements.txt
