@@ -1,1 +1,107 @@
-{"10":{"audio":"segmen/drama-china-ep12/audio/s10-xiaoyu-01.mp3","caption":"Penyitaan ilegal berlindung\nnama Gu, Tetua.","still":"segmen/drama-china-ep12/revisi/seg10r-still.webp"},"5":{"audio":"segmen/drama-china-ep12/audio/s05-grupchen-01.mp3","caption":"Dokumennya sah. Ada tanda\ntangan dan cap.","still":"segmen/drama-china-ep12/revisi/seg5r-still.webp"},"7":{"audio":"segmen/drama-china-ep12/audio/s07-guyan-01.mp3","caption":"Tanggalnya... sebelum\nibumu meninggal.","still":"segmen/drama-china-ep12/revisi/seg7r-still.webp"},"9":{"audio":"segmen/drama-china-ep12/audio/s09-tetuagu-retake.mp3","caption":"Cukup. Urusan luar tidak\nmasuk aula ini.","still":"segmen/drama-china-ep12/revisi/seg9r-still.webp"}}
+{
+ "10": {
+  "audio": "segmen/drama-china-ep12/audio/s10-xiaoyu-01.mp3",
+  "caption": "Penyitaan ilegal berlindung\nnama Gu, Tetua.",
+  "still": "segmen/drama-china-ep12/revisi/seg10r-still.webp"
+ },
+ "5": {
+  "audio": "segmen/drama-china-ep12/audio/s05-grupchen-01.mp3",
+  "caption": "Dokumennya sah. Ada tanda\ntangan dan cap.",
+  "still": "segmen/drama-china-ep12/revisi/seg5r-still.webp"
+ },
+ "7": {
+  "audio": "segmen/drama-china-ep12/audio/s07-guyan-01.mp3",
+  "caption": "Tanggalnya... sebelum\nibumu meninggal.",
+  "still": "segmen/drama-china-ep12/revisi/seg7r-still.webp"
+ },
+ "9": {
+  "audio": "segmen/drama-china-ep12/audio/s09-tetuagu-retake.mp3",
+  "caption": "Cukup. Urusan luar tidak\nmasuk aula ini.",
+  "still": "segmen/drama-china-ep12/revisi/seg9r-still.webp"
+ },
+ "101": {
+  "audio": "segmen/drama-china-ep13/audio/s01-tetua.mp3",
+  "caption": "Buktikan sekarang. Semua tetua mendengar.",
+  "still": "segmen/drama-china-ep12/revisi/seg9r-still.webp"
+ },
+ "102": {
+  "audio": "segmen/drama-china-ep13/audio/s02-xiaoyu.mp3",
+  "caption": "Cap penyitaan dibuat setelah ibuku meninggal.",
+  "still": "segmen/drama-china-ep12/revisi/seg10r-still.webp"
+ },
+ "103": {
+  "audio": "segmen/drama-china-ep13/audio/s03-grupchen.mp3",
+  "caption": "Fitnah. Dokumen kami tercatat resmi.",
+  "still": "segmen/drama-china-ep12/revisi/seg5r-still.webp"
+ },
+ "104": {
+  "audio": "segmen/drama-china-ep13/audio/s04-xiaoyu.mp3",
+  "caption": "Tercatat memakai cap yang sudah dibatalkan.",
+  "still": "segmen/drama-china-ep12/revisi/seg10r-still.webp"
+ },
+ "105": {
+  "audio": "segmen/drama-china-ep13/audio/s05-guyan.mp3",
+  "caption": "Cap lama itu dibatalkan tiga tahun lalu.",
+  "still": "segmen/drama-china-ep12/revisi/seg7r-still.webp"
+ },
+ "106": {
+  "audio": "segmen/drama-china-ep13/audio/s06-grupchen.mp3",
+  "caption": "Kami tidak tahu soal pembatalan itu.",
+  "still": "segmen/drama-china-ep12/revisi/seg5r-still.webp"
+ },
+ "107": {
+  "audio": "segmen/drama-china-ep13/audio/s07-xiaoyu.mp3",
+  "caption": "Kalian menerimanya. Ini tanda terima kalian.",
+  "still": "segmen/drama-china-ep12/revisi/seg10r-still.webp"
+ },
+ "108": {
+  "audio": "segmen/drama-china-ep13/audio/s08-tetua.mp3",
+  "caption": "Tanda tangan siapa di surat itu?",
+  "still": "segmen/drama-china-ep12/revisi/seg9r-still.webp"
+ },
+ "109": {
+  "audio": "segmen/drama-china-ep13/audio/s09-grupchen.mp3",
+  "caption": "Itu... tanda tangan staf kami.",
+  "still": "segmen/drama-china-ep12/revisi/seg5r-still.webp"
+ },
+ "110": {
+  "audio": "segmen/drama-china-ep13/audio/s10-xiaoyu.mp3",
+  "caption": "Staf kalian menerima, lalu kalian mencuri.",
+  "still": "segmen/drama-china-ep12/revisi/seg10r-still.webp"
+ },
+ "111": {
+  "audio": "segmen/drama-china-ep13/audio/s11-tetua.mp3",
+  "caption": "Keluarga Gu tidak melindungi pencuri.",
+  "still": "segmen/drama-china-ep12/revisi/seg9r-still.webp"
+ },
+ "112": {
+  "audio": "segmen/drama-china-ep13/audio/s12-grupchen.mp3",
+  "caption": "Tetua, kerja sama kita bertahun-tahun!",
+  "still": "segmen/drama-china-ep12/revisi/seg5r-still.webp"
+ },
+ "113": {
+  "audio": "segmen/drama-china-ep13/audio/s13-tetua.mp3",
+  "caption": "Berakhir hari ini. Keluar dari aula Gu.",
+  "still": "segmen/drama-china-ep12/revisi/seg9r-still.webp"
+ },
+ "114": {
+  "audio": "segmen/drama-china-ep13/audio/s14-xiaoyu.mp3",
+  "caption": "Cabang ibuku kembali atas namanya.",
+  "still": "segmen/drama-china-ep12/revisi/seg10r-still.webp"
+ },
+ "115": {
+  "audio": "segmen/drama-china-ep13/audio/s15-guyan.mp3",
+  "caption": "Dokumen pengembaliannya siap sebelum malam.",
+  "still": "segmen/drama-china-ep12/revisi/seg7r-still.webp"
+ },
+ "116": {
+  "audio": "segmen/drama-china-ep13/audio/s16-xiaoyu.mp3",
+  "caption": "Aku tidak datang meminta belas kasihan.",
+  "still": "segmen/drama-china-ep12/revisi/seg10r-still.webp"
+ },
+ "117": {
+  "audio": "segmen/drama-china-ep13/audio/s17-guyan.mp3",
+  "caption": "Maka dengar syarat aliansi kami.",
+  "still": "segmen/drama-china-ep12/revisi/seg7r-still.webp"
+ }
+}
