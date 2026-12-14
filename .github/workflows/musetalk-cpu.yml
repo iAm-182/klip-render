@@ -57,6 +57,8 @@ jobs:
           pip install -q "numpy<2" opencv-python-headless mediapipe==0.10.18
           git clone -q --depth 1 https://github.com/TMElyralab/MuseTalk.git ~/MuseTalk
           cd ~/MuseTalk
+          pip install -q "setuptools==69.5.1" wheel
+          pip install -q chumpy --no-build-isolation
           pip install -q -r requirements.txt
           pip install -q --no-cache-dir -U openmim
           mim install -q mmengine
