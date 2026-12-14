@@ -89,7 +89,8 @@ jobs:
             curl -sL https://huggingface.co/yzd-v/DWPose/resolve/main/dw-ll_ucoco_384.pth -o ~/MuseTalk/models/dwpose/dw-ll_ucoco_384.pth
           fi
           if [ ! -f ~/MuseTalk/models/face-parse-bisent/79999_iter.pth ]; then
-            curl -sL https://huggingface.co/TMElyralab/MuseTalk/resolve/main/face-parse-bisent/79999_iter.pth -o ~/MuseTalk/models/face-parse-bisent/79999_iter.pth
+            curl -fsSL https://huggingface.co/ManyOtherFunctions/face-parse-bisent/resolve/main/79999_iter.pth -o ~/MuseTalk/models/face-parse-bisent/79999_iter.pth
+            ls -la ~/MuseTalk/models/face-parse-bisent/79999_iter.pth
           fi
           if [ ! -f ~/MuseTalk/models/face-parse-bisent/resnet18-5c106cde.pth ]; then
             curl -sL https://download.pytorch.org/models/resnet18-5c106cde.pth -o ~/MuseTalk/models/face-parse-bisent/resnet18-5c106cde.pth
