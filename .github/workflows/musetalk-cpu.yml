@@ -33,10 +33,17 @@ jobs:
           token: ${{ secrets.STUDIO_TOKEN }}
           path: studio
 
-      - name: Check ffmpeg (preinstalled di runner)
+      - name: Install ffmpeg static + font
         run: |
+          curl -sL https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o /tmp/ff.tar.xz
+          tar -xJf /tmp/ff.tar.xz -C /tmp
+          sudo cp /tmp/ffmpeg-*-amd64-static/ffmpeg /tmp/ffmpeg-*-amd64-static/ffprobe /usr/local/bin/
           ffmpeg -version | head -1
-          fc-list | grep -i dejavu | head -2 || sudo apt-get install -y -qq fonts-dejavu-core
+          mkdir -p ~/.fonts
+          curl -sL https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.tar.bz2 -o /tmp/dj.tar.bz2
+          tar -xjf /tmp/dj.tar.bz2 -C /tmp
+          cp /tmp/dejavu-fonts-ttf-2.37/ttf/DejaVuSans-Bold.ttf /tmp/DejaVuSans-Bold.ttf
+          ls -la /tmp/DejaVuSans-Bold.ttf
 
       - name: Setup Python 3.10
         uses: actions/setup-python@v5
@@ -137,7 +144,7 @@ jobs:
           NFRAMES=$(ls /tmp/comp_frames | wc -l)
           echo "frames=$NFRAMES" >> /tmp/timing
           ffmpeg -y -v error -framerate 25 -i /tmp/comp_frames/frame_%05d.png -i /tmp/audio.mp3 \
-            -filter_complex "[0:v]scale=2880:5120:flags=lanczos,zoompan=z='1+0.03*on/${NFRAMES}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=2880x5120:fps=24,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:textfile=/tmp/caption.txt:fontsize=64:fontcolor=white:borderw=6:bordercolor=black:x=(w-text_w)/2:y=h*0.80:line_spacing=10,format=yuv420p[v];[1:a]aresample=24000,apad[a]" \
+            -filter_complex "[0:v]scale=2880:5120:flags=lanczos,zoompan=z='1+0.03*on/${NFRAMES}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=2880x5120:fps=24,drawtext=fontfile=/tmp/DejaVuSans-Bold.ttf:textfile=/tmp/caption.txt:fontsize=64:fontcolor=white:borderw=6:bordercolor=black:x=(w-text_w)/2:y=h*0.80:line_spacing=10,format=yuv420p[v];[1:a]aresample=24000,apad[a]" \
             -map "[v]" -map "[a]" -c:v libx264 -preset medium -crf 19 -c:a aac -b:a 128k -ar 24000 -shortest -movflags +faststart "$OUT"
           echo "encode_done=$(date +%s)" >> /tmp/timing
           ffprobe -v error -show_entries stream=width,height,r_frame_rate,codec_name -show_entries format=duration -of default=noprint_wrappers=1 "$OUT"
