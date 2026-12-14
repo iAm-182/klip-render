@@ -83,10 +83,19 @@ jobs:
             mkdir -p ~/musetalk-weights
             huggingface-cli download TMElyralab/MuseTalk --local-dir ~/musetalk-weights --include "musetalkV15/*" "musetalk/*" "dwpose/*" "face-parse-bisent/*" "sd-vae-ft-mse/*" "whisper/*"
           fi
-          cp -r ~/musetalk-weights/* ~/MuseTalk/models/ 2>/dev/null || true
-          mkdir -p ~/MuseTalk/models
+          mkdir -p ~/MuseTalk/models/dwpose ~/MuseTalk/models/face-parse-bisent
           cp -r ~/musetalk-weights/. ~/MuseTalk/models/
-          ls ~/MuseTalk/models/
+          if [ ! -f ~/MuseTalk/models/dwpose/dw-ll_ucoco_384.pth ]; then
+            curl -sL https://huggingface.co/yzd-v/DWPose/resolve/main/dw-ll_ucoco_384.pth -o ~/MuseTalk/models/dwpose/dw-ll_ucoco_384.pth
+          fi
+          if [ ! -f ~/MuseTalk/models/face-parse-bisent/79999_iter.pth ]; then
+            curl -sL https://huggingface.co/TMElyralab/MuseTalk/resolve/main/face-parse-bisent/79999_iter.pth -o ~/MuseTalk/models/face-parse-bisent/79999_iter.pth
+          fi
+          if [ ! -f ~/MuseTalk/models/face-parse-bisent/resnet18-5c106cde.pth ]; then
+            curl -sL https://download.pytorch.org/models/resnet18-5c106cde.pth -o ~/MuseTalk/models/face-parse-bisent/resnet18-5c106cde.pth
+          fi
+          find ~/MuseTalk/models -type f | sort
+          ls -la ~/MuseTalk/models/dwpose/ ~/MuseTalk/models/musetalkV15/
           echo "weights_done=$(date +%s)" >> /tmp/timing
 
       - name: Prepare input (still -> video 25fps)
@@ -116,6 +125,7 @@ jobs:
 
       - name: MuseTalk inference (CPU)
         run: |
+          set -o pipefail
           cd ~/MuseTalk
           echo "infer_start=$(date +%s)" >> /tmp/timing
           python3 -m scripts.inference \
