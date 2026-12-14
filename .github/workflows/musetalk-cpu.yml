@@ -94,6 +94,12 @@ jobs:
           if [ ! -f ~/MuseTalk/models/face-parse-bisent/resnet18-5c106cde.pth ]; then
             curl -sL https://download.pytorch.org/models/resnet18-5c106cde.pth -o ~/MuseTalk/models/face-parse-bisent/resnet18-5c106cde.pth
           fi
+          if [ ! -f ~/MuseTalk/models/sd-vae/config.json ]; then
+            huggingface-cli download stabilityai/sd-vae-ft-mse --local-dir ~/MuseTalk/models/sd-vae
+          fi
+          if [ ! -f ~/MuseTalk/models/whisper/config.json ]; then
+            huggingface-cli download openai/whisper-tiny --local-dir ~/MuseTalk/models/whisper
+          fi
           find ~/MuseTalk/models -type f | sort
           ls -la ~/MuseTalk/models/dwpose/ ~/MuseTalk/models/musetalkV15/
           echo "weights_done=$(date +%s)" >> /tmp/timing
