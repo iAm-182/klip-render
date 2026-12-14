@@ -56,7 +56,7 @@ jobs:
           path: |
             ~/.cache/pip
             ~/musetalk-weights
-          key: musetalk-v15-cpu-v1
+          key: musetalk-v15-cpu-v2
 
       - name: Install MuseTalk deps (CPU)
         run: |
@@ -81,7 +81,7 @@ jobs:
           if [ ! -f ~/musetalk-weights/musetalkV15/unet.pth ]; then
             pip install -q "huggingface_hub[cli]"
             mkdir -p ~/musetalk-weights
-            huggingface-cli download TMElyralab/MuseTalk --local-dir ~/musetalk-weights --include "musetalkV15/*" "musetalk/*" "dwpose/*" "face-parse-bisent/*" "sd-vae-ft-mse/*" "whisper/*"
+            huggingface-cli download TMElyralab/MuseTalk --local-dir ~/musetalk-weights
           fi
           mkdir -p ~/MuseTalk/models/dwpose ~/MuseTalk/models/face-parse-bisent
           cp -r ~/musetalk-weights/. ~/MuseTalk/models/
